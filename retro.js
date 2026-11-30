@@ -11,7 +11,6 @@
   var frame = document.getElementById('site');
   var boot = document.getElementById('boot');
   var btn = document.getElementById('boot-btn');
-  var canvas = document.getElementById('boot-static');
 
   var mobile = window.matchMedia('(max-width: 700px)');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22,10 +21,7 @@
   var introSound = new Audio('assets/intro.wav');
 
   /* Tempos da transição */
-  var STATIC_MS = reduceMotion ? 250 : 1500;
-  var LOAD_AT   = reduceMotion ? 0   : 700;
-  var FADE_MS   = 380;
-  var GIVE_UP   = 7000;
+  var STATIC_MS = reduceMotion ? 200 : 900; // Duração do chiado em tela cheia antes de abrir o portfólio
   var FOCUS_BTN_AFTER = 3000;
 
   /* ------------------------------------------------------------------ */
@@ -51,7 +47,6 @@
         function unlockAndPlay() {
           introSound.currentTime = 0;
           introSound.play().catch(function () {});
-          // Remove os eventos após disparar o áudio uma vez
           window.removeEventListener('pointerdown', unlockAndPlay);
           window.removeEventListener('keydown', unlockAndPlay);
           window.removeEventListener('mousemove', unlockAndPlay);
@@ -65,7 +60,7 @@
     if (introVideo) {
       introVideo.addEventListener('ended', removeIntro);
       introVideo.addEventListener('error', removeIntro);
-      setTimeout(removeIntro, 2500); // Garante a remoção da intro após 2.5s
+      setTimeout(removeIntro, 2500);
     } else {
       removeIntro();
     }
@@ -138,15 +133,34 @@
   setTimeout(ready, 1000);
 
   /* ------------------------------------------------------------------ */
-  /* 3. BOOT & SOM DE INICIALIZAÇÃO                                     */
+  /* 3. TRANSIÇÃO COM CHIADO EM TELA CHEIA                              */
   /* ------------------------------------------------------------------ */
   var started = false;
   var rafId = 0;
 
-  function runStatic() {
-    var ctx = canvas.getContext('2d');
-    var w = canvas.width = 220;
-    var h = canvas.height = Math.round(220 * screen.offsetHeight / Math.max(screen.offsetWidth, 1)) || 143;
+  function runFullScreenStatic() {
+    // Cria um canvas cobrindo 100% da janela do navegador
+    var fsCanvas = document.createElement('canvas');
+    fsCanvas.style.cssText = [
+      'position: fixed',
+      'inset: 0',
+      'width: 100vw',
+      'height: 100vh',
+      'z-index: 99999',
+      'pointer-events: none',
+      'opacity: 0',
+      'transition: opacity 140ms ease-out'
+    ].join(';');
+
+    document.body.appendChild(fsCanvas);
+
+    // Força reflow para a entrada em fade-in do chiado funcionar suavemente
+    void fsCanvas.offsetWidth;
+    fsCanvas.style.opacity = '1';
+
+    var ctx = fsCanvas.getContext('2d');
+    var w = fsCanvas.width = 320;
+    var h = fsCanvas.height = Math.round(320 * window.innerHeight / Math.max(window.innerWidth, 1)) || 180;
     var image = ctx.createImageData(w, h);
     var data = image.data;
     var t0 = performance.now();
@@ -154,15 +168,19 @@
     (function frameLoop(now) {
       for (var i = 0; i < data.length; i += 4) {
         var v = 35 + Math.random() * 190;
-        data[i] = v; data[i + 1] = v; data[i + 2] = v * 1.04; data[i + 3] = 255;
+        data[i] = v;
+        data[i + 1] = v;
+        data[i + 2] = v * 1.04;
+        data[i + 3] = 255;
       }
       ctx.putImageData(image, 0, 0);
 
-      var y = ((now - t0) / 5) % (h + 24) - 12;
-      ctx.fillStyle = 'rgba(255,255,255,0.16)';
-      ctx.fillRect(0, y, w, 12);
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.fillRect(0, (h - y) % h, w, 2);
+      // Faixas de interferência VHS subindo/descendo na tela
+      var y = ((now - t0) / 4) % (h + 28) - 14;
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fillRect(0, y, w, 14);
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.fillRect(0, (h - y) % h, w, 3);
 
       rafId = requestAnimationFrame(frameLoop);
     })(t0);
@@ -177,31 +195,22 @@
     // Dispara o som ao clicar em INICIAR
     startSound.play().catch(function () {});
 
-    boot.classList.add('is-starting');
-    if (!reduceMotion) runStatic();
+    if (boot) boot.classList.add('is-starting');
 
-    var minTime = new Promise(function (resolve) { setTimeout(resolve, STATIC_MS); });
-    var loaded = new Promise(function (resolve) {
-      frame.addEventListener('load', function onLoad() {
-        if (!frame.getAttribute('src')) return;
-        frame.removeEventListener('load', onLoad);
-        resolve();
-      });
-      setTimeout(function () { frame.src = frame.dataset.src; }, LOAD_AT);
-      setTimeout(resolve, GIVE_UP);
-    });
+    // Inicia o chiado em tela cheia (ou flash escuro se usuário preferir movimento reduzido)
+    if (!reduceMotion) {
+      runFullScreenStatic();
+    } else {
+      document.body.style.transition = 'opacity 200ms ease';
+      document.body.style.opacity = '0';
+    }
 
-    Promise.all([minTime, loaded]).then(reveal);
-  }
-
-  function reveal() {
-    frame.classList.add('is-on');
-    boot.classList.add('is-leaving');
+    // Redireciona para o portfólio completo
+    var targetUrl = (frame && frame.dataset.src) ? frame.dataset.src : 'portfolio.html';
     setTimeout(function () {
-      boot.classList.add('is-done');
       stopStatic();
-      try { frame.focus({ preventScroll: true }); } catch (e) {}
-    }, FADE_MS);
+      window.location.href = targetUrl;
+    }, STATIC_MS);
   }
 
   if (btn) btn.addEventListener('click', start);

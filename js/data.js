@@ -79,8 +79,28 @@
       ],
       tags: ['Python', 'Flask', 'MySQL', 'Docker', 'JavaScript', 'Scrum'],
       links: [
-        { label: 'Código no GitHub', url: 'COLE_AQUI_O_LINK_DO_REPOSITORIO' },
-        { label: 'Demonstração (YouTube)', url: 'https://youtu.be/BsbRDVgEaKY' },
+        { label: 'Código no GitHub', url: 'https://github.com/PI-Nexus/Projeto-Integrador-II' }
+      ],
+    },
+    {
+      id: 'middleware-go',
+      icon: 'MW',
+      status: 'Em desenvolvimento',
+      title: 'Ingest-IoT-Go',
+      subtitle: 'Arquitetura orientada a eventos com Broker e Daemons',
+      summary:
+        'Middleware em desenvolvimento para integração e processamento assíncrono de mensagens, estruturado com broker, serviços daemon em Go e orquestração via Docker Compose.',
+      description:
+        'Projeto em andamento focado na construção de um middleware robusto para comunicação desacoplada entre sistemas. A fundação da infraestrutura já está estruturada com message broker, processos daemons escritos em Go para consumo e roteamento contínuo em segundo plano, e ambiente padronizado com Docker Compose.',
+      highlights: [
+        'Ambiente containerizado e orquestrado com Docker Compose',
+        'Configuração do Message Broker para comunicação assíncrona entre serviços',
+        'Implementação inicial dos daemons em Go para escuta e processamento em background',
+        'Próximas etapas: regras de roteamento, tratamento de falhas (retries/DLQ) e observabilidade',
+      ],
+      tags: ['Go', 'Docker', 'Message Broker', 'Daemons', 'Arquitetura'],
+      links: [
+          { label: 'Código no GitHub', url: 'https://github.com/oliveiraalexandredaniel-lgtm/Ingest-IoT-Go' }
       ],
     },
   ];
