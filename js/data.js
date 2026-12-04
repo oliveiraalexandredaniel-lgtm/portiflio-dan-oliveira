@@ -85,7 +85,7 @@
     {
       id: 'sjcampos-marcenaria',
       icon: 'SJ',
-      status: 'Full-Stack (Produção)',
+      status: 'Em desenvolvimento',
       title: 'SJCampos Marcenaria | Landing Page & Captação',
       subtitle: 'Vitrine artesanal e sistema de orçamentos sob medida',
       summary:
