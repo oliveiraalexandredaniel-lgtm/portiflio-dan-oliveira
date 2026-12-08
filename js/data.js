@@ -107,7 +107,7 @@
     {
       id: 'PWA offline',
       icon: 'MCAA',
-      status: 'Em desenvolvimento',
+      status: 'PWA (solo)',
       title: 'Marcenaria | Orçamento Rápido (PWA offline)',
       subtitle: 'Planejamento paramétrico de móveis e lista de corte',
       summary:
