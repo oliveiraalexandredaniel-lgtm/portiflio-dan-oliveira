@@ -85,7 +85,7 @@
     {
       id: 'sjcampos-marcenaria',
       icon: 'SJ',
-      status: 'Em desenvolvimento',
+      status: 'LadingPage (solo)',
       title: 'SJCampos Marcenaria | Landing Page & Captação',
       subtitle: 'Vitrine artesanal e sistema de orçamentos sob medida',
       summary:
