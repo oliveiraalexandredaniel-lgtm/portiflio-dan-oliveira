@@ -101,7 +101,7 @@
       tags: ['JavaScript', 'HTML5/CSS3', 'Node.js', 'Express', 'PostgreSQL', 'AppSec'],
       links: [
         { label: 'Código no GitHub', url: 'https://github.com/oliveiraalexandredaniel-lgtm/SJCampos-beta' },
-        { label: 'Site', url: 'https://sjcampos.pages.dev/' }
+        { label: 'Acessar site', url: 'https://sjcampos.pages.dev' }
       ],
     },
     {
